@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model user {
+  username String  @id @db.VarChar(100)
+  password String  @db.VarChar(100)
+  name     String  @db.VarChar(100)
+  token    String? @db.VarChar(100)
+
+  contacts contact[]
+
+  @@map("users")
+}
+
+model contact {
+  id        Int     @id @default(autoincrement())
+  firstName String  @db.VarChar(100)
+  lastName  String? @db.VarChar(100)
+  email     String? @db.VarChar(100)
+  phone     String? @db.VarChar(100)
+  username  String  @db.VarChar(100)
+
+  user      user      @relation(fields: [username], references: [username])
+  addresses address[]
+
+  @@map("contacts")
+}
+
+model address {
+  id        Int     @id @default(autoincrement())
+  street    String? @db.VarChar(255)
+  city      String? @db.VarChar(255)
+  province  String? @db.VarChar(255)
+  country   String  @db.VarChar(100)
+  postal    String  @db.VarChar(10)
+  contactId Int
+
+  contact contact @relation(fields: [contactId], references: [id])
+
+  @@map("addresses")
+}
